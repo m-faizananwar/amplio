@@ -2,10 +2,11 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { BRAND } from "@/config/brand";
 import { agentEnabled } from "@/features/agent/server/flag";
+import { voiceProvider } from "@/lib/voice-provider";
 import { VAPI_API_URL, VAPI_ASSISTANT_NAME } from "../constants";
 import { webhookSecret } from "./voice-token";
 
-export const isVapiConfigured = () => Boolean(process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY && process.env.VAPI_PRIVATE_KEY);
+export const isVapiConfigured = () => voiceProvider(process.env) === "vapi";
 
 // With agent mode the call's brain is our agent: Vapi's model only relays the
 // caller's words to the "command" tool and speaks back what it returns.

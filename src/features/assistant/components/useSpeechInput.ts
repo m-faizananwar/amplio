@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import type { VoiceProvider, VoiceProviderEvents } from "@/features/voice/providers/types";
 import { createVapiProvider } from "@/features/voice/providers/vapi";
 import { createWebSpeechProvider, isWebSpeechSupported } from "@/features/voice/providers/web-speech";
+import { PAID_VOICE } from "@/lib/voice-provider";
 
 export type SpeechStatus = "idle" | "listening" | "call";
 export type SpeechFault = "unsupported" | "blocked" | null;
@@ -16,8 +17,8 @@ const SILENCE_MS = 1500;
 
 // The pill's mic. Web Speech API: interim results stream into the input, the
 // final result (or a stop click, or 1.5s of silence) submits through the same
-// path as typing. With NEXT_PUBLIC_VAPI_PUBLIC_KEY set the button starts a Vapi
-// call instead (click again to hang up). Never a silent no-op: unsupported
+// path as typing. With paid voice on and NEXT_PUBLIC_VAPI_PUBLIC_KEY set the button
+// starts a Vapi call instead (click again to hang up). Never a silent no-op: unsupported
 // browsers and a blocked mic get a toast and the input gets focus.
 export function useSpeechInput(handlers: Handlers, focusInput: () => void) {
   const t = useTranslations("common.assistant");
@@ -50,7 +51,7 @@ export function useSpeechInput(handlers: Handlers, focusInput: () => void) {
   );
 
   const start = useCallback(async () => {
-    const key = process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY;
+    const key = PAID_VOICE && process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY;
     if (key) {
       const info = (await fetch("/api/voice/session", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)) as SessionInfo | null;
       if (info?.provider === "vapi") {

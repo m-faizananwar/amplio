@@ -9,7 +9,7 @@ checks — so voice cannot do anything the signed-in user could not click.
 
 | | Web Speech (default) | Vapi |
 | --- | --- | --- |
-| When | no Vapi keys | `NEXT_PUBLIC_VAPI_PUBLIC_KEY` **and** `VAPI_PRIVATE_KEY` set |
+| When | always, while `PAID_VOICE` in `src/lib/voice-provider.ts` is off (it is now) | `PAID_VOICE` on, `NEXT_PUBLIC_VAPI_PUBLIC_KEY` **and** `VAPI_PRIVATE_KEY` set |
 | Mic + transcription | browser `SpeechRecognition` (Chrome, Safari; Firefox shows a disabled mic) | Vapi call (`@vapi-ai/web`, loaded on demand) |
 | Voice out | browser `speechSynthesis` | Vapi's voice |
 | Intent → action | client POSTs to `/api/voice/intent` | Vapi calls `/api/voice/vapi` (the assistant's server URL), which forwards to `/api/voice/intent` with a one-hour headless session for that user |
