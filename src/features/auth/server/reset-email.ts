@@ -4,17 +4,18 @@ import { BRAND } from "@/config/brand";
 import { RESET_EMAIL_FROM, RESET_EMAIL_SUBJECT } from "../constants";
 
 // The one email this build sends: the password reset link, via Resend when
-// RESEND_API_KEY is set. Returns whether it went out; the reason never
-// reaches the user (Resend's free plan only delivers to the account owner,
-// so most addresses fail) — it is logged server side and the page falls back
-// to the on-screen link.
+// RESEND_API_KEY is set. A failure is logged and never reaches the page: the
+// reader is told the same thing either way. Resend's shared sender only
+// delivers to the account owner, so EMAIL_FROM names one on a verified domain.
+export const canSendEmail = () => Boolean(process.env.RESEND_API_KEY);
+
 export async function sendResetEmail(to: string, resetUrl: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return false;
   try {
     const resend = new Resend(key);
     const { error } = await resend.emails.send({
-      from: RESET_EMAIL_FROM,
+      from: process.env.EMAIL_FROM || RESET_EMAIL_FROM,
       to,
       subject: RESET_EMAIL_SUBJECT,
       html: resetEmailHtml(resetUrl),

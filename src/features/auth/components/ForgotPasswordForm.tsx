@@ -10,17 +10,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { describedBy, FormField } from "@/features/profile-fields/components/FormField";
 import { type ForgotPasswordInput, forgotPasswordSchema } from "../schemas";
-import { requestPasswordReset } from "../server/reset-actions";
+import { requestPasswordReset, type ResetRequest } from "../server/reset-actions";
 import { FormAlert } from "./FormAlert";
 
-type Outcome = { email: string; resetUrl: string | null; emailed: boolean } | null;
+type Outcome = ResetRequest & { email: string };
 
-// On success the link is always shown on screen, labelled by whether it was
-// also emailed (Resend, when configured) — this build may send no email.
+// The answer is the same whether or not the address has an account, and it
+// never shows the link: only the inbox can prove who is asking.
 export function ForgotPasswordForm() {
   const t = useTranslations("auth");
   const [serverError, setServerError] = useState<string | null>(null);
-  const [outcome, setOutcome] = useState<Outcome>(null);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
   const form = useForm<ForgotPasswordInput>({ resolver: zodResolver(forgotPasswordSchema), defaultValues: { email: "" } });
   const { errors, isSubmitting } = form.formState;
 
@@ -28,10 +28,10 @@ export function ForgotPasswordForm() {
     setServerError(null);
     const result = await requestPasswordReset(values);
     if (!result.ok) return setServerError(result.error);
-    setOutcome({ email: values.email, resetUrl: result.data.resetUrl, emailed: result.data.emailed });
+    setOutcome({ ...result.data, email: values.email });
   }
 
-  if (outcome) return <ResetLinkBox outcome={outcome} onRetry={() => setOutcome(null)} />;
+  if (outcome) return <ResetAnswer outcome={outcome} onRetry={() => setOutcome(null)} />;
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4" noValidate>
       <FormField id="email" label={t("forgot.email")} error={errors.email ? t("errors.email") : undefined}>
@@ -46,22 +46,25 @@ export function ForgotPasswordForm() {
   );
 }
 
-function ResetLinkBox({ outcome, onRetry }: { outcome: NonNullable<Outcome>; onRetry: () => void }) {
+function ResetAnswer({ outcome, onRetry }: { outcome: Outcome; onRetry: () => void }) {
   const t = useTranslations("auth.forgot");
+  const sent = outcome.state === "sent";
   return (
     <div className="grid gap-4" role="status">
-      {outcome.resetUrl ? (
-        <div className="rounded-card border border-rule bg-surface p-4">
-          <p className="text-small font-medium">{outcome.emailed ? t("emailedTitle") : t("notEmailedTitle")}</p>
-          <p className="mt-1.5 text-small text-ink-muted">{outcome.emailed ? t("emailedBody", { email: outcome.email }) : t("notEmailedBody", { email: outcome.email })} {t("linkNote")}</p>
-          <Link href={outcome.resetUrl} className="num mt-3 block break-all rounded-control border border-rule bg-paper px-3 py-2 text-caption text-info hover:underline">{outcome.resetUrl}</Link>
-        </div>
+      <div className="rounded-card border border-rule bg-surface p-4">
+        <p className="text-small font-medium">{t(sent ? "sentTitle" : "noEmailTitle")}</p>
+        <p className="mt-1.5 text-small text-ink-muted">{sent ? `${t("sentBody", { email: outcome.email })} ${t("linkNote")}` : t("noEmailBody")}</p>
+        {outcome.devLink ? <Link href={outcome.devLink} className="mt-3 block text-small text-info hover:underline">{t("devLink")}</Link> : null}
+      </div>
+      {sent ? (
+        <Button type="button" variant="secondary" size="lg" className="h-11" onClick={onRetry}>{t("tryAgain")}</Button>
       ) : (
-        <p role="alert" className="rounded-control border border-failure/30 bg-failure-soft px-3 py-2 text-small text-failure">
-          {t("noAccountBody", { email: outcome.email })} <Link href="/register" className="font-medium underline">{t("createAccount")}</Link>
+        <p className="text-small text-ink-muted">
+          <Link href="/register" className="font-medium text-ink underline underline-offset-4">{t("createAccount")}</Link>
+          <span aria-hidden> · </span>
+          <Link href="/login" className="font-medium text-ink underline underline-offset-4">{t("back")}</Link>
         </p>
       )}
-      <Button type="button" variant="secondary" size="lg" className="h-11" onClick={onRetry}>{t("tryAgain")}</Button>
     </div>
   );
 }

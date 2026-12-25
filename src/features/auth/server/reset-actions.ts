@@ -2,12 +2,14 @@
 
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { SITE_URL } from "@/config/site";
 import { getDb, isDbConfigured } from "@/db";
 import { sessions, users } from "@/db/schema";
-import { ROLE_HOME } from "../constants";
+import { isDemoEmail, ROLE_HOME } from "../constants";
 import { type ActionResult, type ForgotPasswordInput, type ResetPasswordInput, forgotPasswordSchema, resetPasswordSchema } from "../schemas";
 import { hashPassword } from "./password";
-import { sendResetEmail } from "./reset-email";
+import { canSendEmail, sendResetEmail } from "./reset-email";
 import { consumeResetToken, issueResetToken, lookupResetToken } from "./reset-tokens";
 import { createSession } from "./session";
 
@@ -17,29 +19,46 @@ const NOT_CONFIGURED = "The database is not configured on this deployment, so pa
 // without a session (so no csrf token exists yet); the token itself is the
 // proof of possession.
 
-// The link is emailed when RESEND_API_KEY is set (and the send succeeds) and
-// always comes back to the page as well, so the flow works without email.
-// `resetUrl` is null when no account matches — a demo build says so rather
-// than pretending to send.
-export async function requestPasswordReset(
-  input: ForgotPasswordInput,
-): Promise<ActionResult<{ resetUrl: string | null; emailed: boolean }>> {
+// sent: the same words whether or not the account exists.
+// noEmail: this deployment cannot send email, so there is no way to prove who asks.
+export type ResetRequest = { state: "sent" | "noEmail"; /** Only ever set on a developer's own machine. */ devLink?: string };
+
+const isDev = process.env.NODE_ENV === "development";
+
+// The link proves that the reader owns the inbox, so it only ever travels by
+// email. It is never returned to the page: whoever typed the address could
+// use it. The answer does not reveal whether an account exists, and the work
+// happens after the reply so that the time it takes does not either.
+export async function requestPasswordReset(input: ForgotPasswordInput): Promise<ActionResult<ResetRequest>> {
   if (!isDbConfigured()) return { ok: false, error: NOT_CONFIGURED };
   const parsed = forgotPasswordSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  const { email } = parsed.data;
+  if (canSendEmail()) {
+    after(() => sendLink(email));
+    return { ok: true, data: { state: "sent" } };
+  }
+  if (!isDev) return { ok: true, data: { state: "noEmail" } };
+  return { ok: true, data: { state: "noEmail", devLink: (await linkFor(email)) ?? undefined } };
+}
+
+async function sendLink(email: string) {
   try {
-    const [user] = await getDb().select({ id: users.id }).from(users).where(eq(users.email, parsed.data.email));
-    if (!user) return { ok: true, data: { resetUrl: null, emailed: false } };
-    const raw = await issueResetToken(user.id);
-    const h = await headers();
-    const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
-    const resetUrl = `${origin}/reset-password/${raw}`;
-    const emailed = await sendResetEmail(parsed.data.email, resetUrl);
-    return { ok: true, data: { resetUrl, emailed } };
+    const url = await linkFor(email);
+    if (url) await sendResetEmail(email, url);
   } catch (error) {
     console.error("[auth] password reset request failed", { error });
-    return { ok: false, error: "We couldn't create a reset link. Try again in a moment." };
   }
+}
+
+/** Null when no account matches, or for the shared demo accounts, which nobody may lock. */
+async function linkFor(email: string): Promise<string | null> {
+  if (isDemoEmail(email)) return null;
+  const [user] = await getDb().select({ id: users.id }).from(users).where(eq(users.email, email));
+  if (!user) return null;
+  // the configured address, not the request's Host header, which the sender controls
+  const origin = isDev ? `http://${(await headers()).get("host")}` : SITE_URL;
+  return `${origin}/reset-password/${await issueResetToken(user.id)}`;
 }
 
 // Validates the token, sets the password, invalidates the token and every
