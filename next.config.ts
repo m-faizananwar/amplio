@@ -1,10 +1,17 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { PUBLIC_PAGES_ORIGIN } from "./src/config/public-pages";
 
 // next-intl reads the locale from a cookie (src/i18n/request.ts); no /fr routes.
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  // scripts, styles and pictures of the public pages (src/config/public-pages.ts)
+  rewrites: async () => ({
+    beforeFiles: [{ source: "/site/:path*", destination: `${PUBLIC_PAGES_ORIGIN}/site/:path*` }],
+    afterFiles: [],
+    fallback: [{ source: "/:file(manifest.webmanifest|share-en.jpg|share-fr.jpg|sitemap.xml|robots.txt)", destination: `${PUBLIC_PAGES_ORIGIN}/:file` }],
+  }),
   // messages/<locale>/*.json are read from disk at request time (src/i18n/messages.ts),
   // so they have to ship with every server function.
   outputFileTracingIncludes: { "/**": ["./messages/**/*.json"] },

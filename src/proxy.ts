@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { PUBLIC_PAGES, PUBLIC_PAGES_ORIGIN } from "@/config/public-pages";
 import { REGISTER_ROLE_PARAM, SESSION_COOKIE } from "@/features/auth/constants";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { pickLocale } from "@/i18n/negotiate";
@@ -34,7 +35,15 @@ function localize(request: NextRequest) {
   return NextResponse.rewrite(url);
 }
 
+// The visitor keeps the address; only the page comes from the other build.
+function publicPage(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const locale = pickLocale(request.cookies.get(LOCALE_COOKIE)?.value, request.headers.get("accept-language"));
+  return NextResponse.rewrite(new URL(`/${locale}${pathname === "/" ? "/home" : pathname}`, PUBLIC_PAGES_ORIGIN));
+}
+
 export function proxy(request: NextRequest) {
+  if (PUBLIC_PAGES.has(request.nextUrl.pathname)) return publicPage(request);
   const first = request.nextUrl.pathname.split("/")[1] ?? "";
   if (first === "brand" || first === "creator") return guardApp(request);
   if (LOCALIZED.has(first)) return localize(request);
@@ -44,7 +53,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/", "/brand/:path*", "/creator/:path*",
-    "/pricing", "/for-creators", "/faq", "/privacy", "/terms",
+    "/how-it-works", "/pricing", "/for-brands", "/for-creators", "/faq", "/privacy", "/terms",
     "/login", "/register/:path*", "/forgot-password", "/reset-password/:path*",
   ],
 };
