@@ -1,6 +1,6 @@
 # Amplio
 
-[![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/m-faizananwar/amplio/blob/main/LICENSE) ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white) ![Drizzle](https://img.shields.io/badge/Drizzle-ORM-C5F74F?logo=drizzle&logoColor=white) ![Postgres](https://img.shields.io/badge/Postgres-Neon-4169E1?logo=postgresql&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-agent-8E75B2?logo=googlegemini&logoColor=white) ![Vitest](https://img.shields.io/badge/Vitest-tests-6E9F18?logo=vitest&logoColor=white) [![Vercel](https://img.shields.io/badge/Vercel-live-000000?logo=vercel&logoColor=white)](https://amplio-mvp.vercel.app)
+[![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/m-faizananwar/amplio/blob/main/LICENSE) ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white) ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white) ![Drizzle](https://img.shields.io/badge/Drizzle-ORM-C5F74F?logo=drizzle&logoColor=white) ![Postgres](https://img.shields.io/badge/Postgres-Neon-4169E1?logo=postgresql&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-agent-8E75B2?logo=googlegemini&logoColor=white) ![Vitest](https://img.shields.io/badge/Vitest-tests-6E9F18?logo=vitest&logoColor=white) [![Vercel](https://img.shields.io/badge/Vercel-live-000000?logo=vercel&logoColor=white)](https://amplio.m-faizananwar.com)
 
 Amplio is a B2B marketplace where brands pay LinkedIn creators for posts. A brand sees creators ranked against its
 campaign brief, with the reasons shown, and books one at a fixed price per post: the fee is held from its wallet until
@@ -9,7 +9,7 @@ out. Every click on the post's tracked link, and every sign-up or purchase the b
 back to the creator who brought it. Money moves through a wallet and a ledger, creators withdraw their payouts, and an
 agent mode can do the same work from a conversation, asking before anything changes.
 
-**Live: https://amplio-mvp.vercel.app** (auto-deployed from `main`; Postgres on Neon). Health check: `/api/health`.
+**Live: https://amplio.m-faizananwar.com** (auto-deployed from `main`; Postgres on Neon). Health check: `/api/health`.
 
 Demo logins on `/login`: **Open the demo brand** (Zune) / **Open the demo creator** — one click, no typing. Accounts
 `brand@demo.amplio` / `creator@demo.amplio`, password `demo1234`, if you prefer the form. Demo accounts can switch

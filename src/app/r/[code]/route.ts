@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { CLICK_COOKIE, CLICK_COOKIE_DAYS, CLICK_QUERY_PARAM } from "@/features/tracking/constants";
 import { recordClick } from "@/features/tracking/server/record-click";
+import { visitorOrigin } from "@/features/tracking/server/visitor-origin";
 
 export const dynamic = "force-dynamic";
 
@@ -14,10 +15,9 @@ const HTTP_NOT_FOUND = 404;
 export async function GET(request: NextRequest, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const result = await recordClick(code, {
-    ip: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null,
+    ...visitorOrigin(request.headers),
     userAgent: request.headers.get("user-agent"),
     referrer: request.headers.get("referer"),
-    country: request.headers.get("x-vercel-ip-country"),
   });
   if (result.kind === "unconfigured") return NextResponse.redirect(new URL("/", request.url), HTTP_FOUND);
   if (result.kind === "unknown") return new NextResponse("Unknown link", { status: HTTP_NOT_FOUND });
