@@ -1,0 +1,21 @@
+# Amplio
+
+> Amplio is a marketplace where brands book LinkedIn creators at a fixed price per post and see which post brought each click and sign-up.
+
+## Facts
+
+- Price: €0 per month for brands and creators
+- This is a demonstration build. Figures come from a demo workspace and no real money moves
+- In English and French
+- Source code: https://github.com/m-faizananwar/amplio
+
+## Pages
+
+- [Home](https://amplio.m-faizananwar.com): Book LinkedIn creators at a fixed price per post. Approve the draft, then see which post brought each click and sign-up.
+- [How it works](https://amplio.m-faizananwar.com/how-it-works): One booking from both sides, and how a click on a post is matched to a sign-up on your site.
+- [For brands](https://amplio.m-faizananwar.com/for-brands): Book LinkedIn creators at a fixed price, approve every draft and see which post brought each sign-up.
+- [For creators](https://amplio.m-faizananwar.com/for-creators): Set your own price per LinkedIn post, choose the offers you like and keep your own voice.
+- [Pricing](https://amplio.m-faizananwar.com/pricing): €0 per month for brands and creators. The creator's price is the whole bill.
+- [Questions](https://amplio.m-faizananwar.com/faq): Plain answers about price, tracking, drafts and payments on Amplio.
+- [Privacy](https://amplio.m-faizananwar.com/privacy): What Amplio stores about brands and creators, why it does, and how to delete it.
+- [Terms](https://amplio.m-faizananwar.com/terms): The plain terms for using Amplio, a demonstration build where no real money moves.
