@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { PUBLIC_PAGES, PUBLIC_PAGES_ORIGIN } from "@/config/public-pages";
+import { FORMER_HOST, SITE_URL } from "@/config/site";
 import { REGISTER_ROLE_PARAM, SESSION_COOKIE } from "@/features/auth/constants";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { pickLocale } from "@/i18n/negotiate";
@@ -42,10 +43,20 @@ function publicPage(request: NextRequest) {
   return NextResponse.rewrite(new URL(`/${locale}${pathname === "/" ? "/home" : pathname}`, PUBLIC_PAGES_ORIGIN));
 }
 
+// One address per page, so search engines and links don't split between two.
+// A request that came through Cloudflare already used the right one.
+function fromFormerHost(request: NextRequest) {
+  const reads = request.method === "GET" || request.method === "HEAD";
+  return reads && request.headers.get("host") === FORMER_HOST && !request.headers.has("cf-connecting-ip");
+}
+
 export function proxy(request: NextRequest) {
-  if (PUBLIC_PAGES.has(request.nextUrl.pathname)) return publicPage(request);
-  const first = request.nextUrl.pathname.split("/")[1] ?? "";
+  const { pathname, search } = request.nextUrl;
+  const first = pathname.split("/")[1] ?? "";
+  // An open workspace stays where it is: its session belongs to that address.
   if (first === "brand" || first === "creator") return guardApp(request);
+  if (fromFormerHost(request)) return NextResponse.redirect(new URL(`${pathname}${search}`, SITE_URL), 308);
+  if (PUBLIC_PAGES.has(pathname)) return publicPage(request);
   if (LOCALIZED.has(first)) return localize(request);
   return NextResponse.next();
 }
