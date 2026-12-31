@@ -7,7 +7,8 @@ import { enterLocale, type LocaleParams } from "@/i18n/segment";
 
 export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
   const locale = await enterLocale(props);
-  return { title: (await getTranslations({ locale, namespace: "auth.meta" }))("signIn") };
+  const t = await getTranslations({ locale, namespace: "auth.meta" });
+  return { title: t("signIn"), description: t("signInDescription"), alternates: { canonical: "/login" } };
 }
 
 // The demo accounts first (the fastest way in), then email and password.

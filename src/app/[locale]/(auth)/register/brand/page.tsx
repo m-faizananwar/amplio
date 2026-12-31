@@ -6,7 +6,8 @@ import { enterLocale, type LocaleParams } from "@/i18n/segment";
 
 export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
   const locale = await enterLocale(props);
-  return { title: (await getTranslations({ locale, namespace: "auth.meta" }))("signUpBrand") };
+  const t = await getTranslations({ locale, namespace: "auth.meta" });
+  return { title: t("signUpBrand"), description: t("signUpBrandDescription"), alternates: { canonical: "/register/brand" } };
 }
 
 export default async function RegisterBrandPage(props: LocaleParams) {

@@ -20,6 +20,7 @@ import "@/styles/micro.css";
 import "@/styles/call.css";
 
 import { BRAND } from "@/config/brand";
+import { SITE_URL } from "@/config/site";
 
 // Geist for every word, Geist Mono for every number (docs/design/DIRECTION.md).
 // next/font downloads them at build time and serves them from our origin.
@@ -29,8 +30,10 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const TOAST_MS = 3000;
 
 export const metadata: Metadata = {
+  // The site answers on more than one address. Links in previews use this one.
+  metadataBase: new URL(SITE_URL),
   title: `${BRAND.wordmark}`,
-  description: "Creator marketplace — rebuild",
+  description: "Book LinkedIn creators at a fixed price and trace every click and sign-up back to the post.",
   // The three-dot trail mark (scripts/icons.mjs renders the PNGs from public/favicon.svg and public/mark.svg).
   icons: {
     icon: [
